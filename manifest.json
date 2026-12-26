@@ -1,7 +1,7 @@
 {
   "name": "rusgesmetio",
   "short_name": "rusgesmetio",
-  "start_url": "/rusgesmetio/weather.html",
+  "start_url": "/rusgesmetio/index.html",
   "display": "standalone",
   "background_color": "#3b82f6",
   "theme_color": "#3b82f6",
