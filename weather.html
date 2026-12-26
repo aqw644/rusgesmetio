@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rusgesmetio — Погода</title>
+  <link rel="icon" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #e2e8f0;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #cbd5e1;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --border: #334155;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0 8px;
+    }
+    .app-name { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .settings-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .search-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"] {
+      flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 15px;
+    }
+    input[type="text"]::placeholder { color: var(--muted); }
+    .geo-btn {
+      padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px;
+    }
+    .main-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .city { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .temp { font-size: 64px; font-weight: 700; margin-bottom: 6px; }
+    .condition { font-size: 18px; color: var(--muted); margin-bottom: 16px; text-transform: capitalize; }
+    .details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .detail { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .detail .kv { font-weight: 600; }
+    .tomorrow-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .tomorrow-header { font-size: 18px; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tomorrow-temp { font-size: 40px; font-weight: 700; }
+    .forecast-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .forecast-list { display: flex; flex-direction: column; gap: 10px; }
+    .forecast-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); color: var(--text); cursor: pointer; transition: all 0.2s;
+    }
+    .forecast-item:hover { border-color: var(--accent); background: #f1f5f9; }
+    body.dark .forecast-item:hover { background: #334155; }
+    .forecast-item.selected { border-color: var(--accent); background: #dbeafe; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    body.dark .forecast-item.selected { background: #1e3a5f; box-shadow: 0 0 0 3px rgba(96,165,250,0.25); }
+    .forecast-day { font-weight: 600; }
+    .forecast-temp { font-weight: 700; }
+    .nav {
+      display: flex; justify-content: space-around; padding: 12px 0 24px; border-top: 1px solid var(--border);
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 12px; cursor: pointer; }
+    .nav-item.active { color: var(--accent); }
+    .nav-item svg { width: 24px; height: 24px; }
+
+    /* Settings modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 90%; max-width: 360px; color: var(--text); box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+    }
+    .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .setting { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .setting:last-child { border-bottom: none; }
+    .setting-label { font-size: 14px; }
+    .toggle {
+      position: relative; width: 44px; height: 24px; background: var(--border); border-radius: 12px; cursor: pointer;
+    }
+    .toggle thumb { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: left 0.2s; }
+    .toggle.on { background: var(--accent); }
+    .toggle.on thumb { left: 22px; }
+    select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+    .save-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; margin-top: 12px;
+    }
+    .save-btn:hover { background: var(--accent-hover); }
+    .error { color: #ef4444; font-size: 14px; margin-top: 8px; display: none; }
+    .loading { color: var(--muted); font-size: 14px; display: none; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="app-name">rusgesmetio</div>
+      <button class="settings-btn" id="openSettings" title="Настройки">⚙️</button>
+    </header>
+
+    <div class="search-card">
+      <div class="search-row">
+        <input type="text" id="cityInput" placeholder="Введите город" autocomplete="off">
+        <button class="geo-btn" id="geoBtn">📍 Мой город</button>
+      </div>
+      <div class="error" id="error"></div>
+      <div class="loading" id="loading">Загружаю погоду…</div>
+    </div>
+
+    <div class="main-card">
+      <div class="city" id="cityName">—</div>
+      <div class="temp" id="temp">—°</div>
+      <div class="condition" id="condition">—</div>
+      <div class="details">
+        <div class="detail"><span class="kv" id="feelsLike">—</span> <span>ощущается как</span></div>
+        <div class="detail"><span class="kv" id="humidity">—%</span> <span>влажность</span></div>
+        <div class="detail"><span class="kv" id="wind">—</span> <span>ветер</span></div>
+        <div class="detail"><span class="kv" id="pressure">—</span> <span>давление</span></div>
+      </div>
+    </div>
+
+    <div class="tomorrow-card">
+      <div class="tomorrow-header">
+        <span>Завтра</span>
+        <span id="tomorrowDate">—</span>
+      </div>
+      <div class="tomorrow-temp" id="tomorrowTemp">—°</div>
+      <div class="condition" id="tomorrowCondition" style="margin-bottom: 12px;">—</div>
+      <div class="details" style="margin-top: 10px;">
+        <div class="detail"><span class="kv" id="tomorrowHigh">—</span> <span>макс.</span></div>
+        <div class="detail"><span class="kv" id="tomorrowLow">—</span> <span>мин.</span></div>
+        <div class="detail"><span class="kv" id="tomorrowHumidity">—%</span> <span>влажность</span></div>
+        <div class="detail"><span class="kv" id="tomorrowWind">—</span> <span>ветер</span></div>
+      </div>
+    </div>
+
+    <div class="forecast-title">Прогноз на неделю</div>
+    <div class="forecast-list" id="forecastList"></div>
+  </div>
+
+  <nav class="nav">
+    <a href="#" class="nav-item active" id="navWeather"><span>🌤️</span><span>Погода</span></a>
+    <a href="#" class="nav-item" id="navSettings"><span>⚙️</span><span>Настройки</span></a>
+  </nav>
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h2>Настройки</h2>
+      <div class="setting">
+        <span class="setting-label">Тёмная тема</span>
+        <div class="toggle" id="themeToggle"></div>
+      </div>
+      <div class="setting">
+        <span class="setting-label">Единицы температуры</span>
+        <select id="unitSelect">
+          <option value="c">°C</option>
+          <option value="f">°F</option>
+        </select>
+      </div>
+      <div class="setting">
+        <span class="setting-label">Язык</span>
+        <select id="langSelect">
+          <option value="ru">Русский</option>
+          <option value="en">English</span>
+        </select>
+      </div>
+      <button class="save-btn" id="saveSettings">Сохранить настройки</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const els = {
+        cityInput: document.getElementById('cityInput'),
+        geoBtn: document.getElementById('geoBtn'),
+        cityName: document.getElementById('cityName'),
+        temp: document.getElementById('temp'),
+        condition: document.getElementById('condition'),
+        feelsLike: document.getElementById('feelsLike'),
+        humidity: document.getElementById('humidity'),
+        wind: document.getElementById('wind'),
+        pressure: document.getElementById('pressure'),
+        tomorrowDate: document.getElementById('tomorrowDate'),
+        tomorrowTemp: document.getElementById('tomorrowTemp'),
+        tomorrowCondition: document.getElementById('tomorrowCondition'),
+        tomorrowHigh: document.getElementById('tomorrowHigh'),
+        tomorrowLow: document.getElementById('tomorrowLow'),
+        tomorrowHumidity: document.getElementById('tomorrowHumidity'),
+        tomorrowWind: document.getElementById('tomorrowWind'),
+        forecastList: document.getElementById('forecastList'),
+        error: document.getElementById('error'),
+        loading: document.getElementById('loading'),
+        themeToggle: document.getElementById('themeToggle'),
+        unitSelect: document.getElementById('unitSelect'),
+        langSelect: document.getElementById('langSelect'),
+        saveSettings: document.getElementById('saveSettings'),
+        settingsModal: document.getElementById('settingsModal'),
+        openSettings: document.getElementById('openSettings'),
+        navWeather: document.getElementById('navWeather'),
+        navSettings: document.getElementById('navSettings'),
+      };
+
+      let state = {
+        city: '',
+        unit: 'c',
+        lang: 'ru',
+        dark: false,
+        forecast: [],
+        selectedIndex: 0,
+      };
+
+      function init() {
+        const saved = localStorage.getItem('rusgesmetio_settings');
+        if (saved) {
+          try { state = Object.assign(state, JSON.parse(saved)); } catch (e) {}
+        }
+        applyTheme();
+        els.themeToggle.classList.toggle('on', state.dark);
+        els.unitSelect.value = state.unit;
+        els.langSelect.value = state.lang;
+
+        els.cityInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') handleSearch();
+        });
+        els.geoBtn.addEventListener('click', handleGeo);
+        els.themeToggle.addEventListener('click', toggleTheme);
+        els.saveSettings.addEventListener('click', saveSettingsHandler);
+        els.openSettings.addEventListener('click', () => { els.settingsModal.classList.add('open'); });
+        els.navSettings.addEventListener('click', (e) => { e.preventDefault(); els.settingsModal.classList.add('open'); });
+        els.navWeather.addEventListener('click', (e) => { e.preventDefault(); els.settingsModal.classList.remove('open'); });
+
+        // Close modal on outside click
+        els.settingsModal.addEventListener('click', (e) => {
+          if (e.target === els.settingsModal) els.settingsModal.classList.remove('open');
+        });
+
+        if (state.city) {
+          loadWeather(state.city);
+        } else {
+          // default: try geolocation, fallback to Moscow
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              pos => loadWeatherByCoords(pos.coords.latitude, pos.coords.longitude),
+              () => loadWeather('Москва')
+            );
+          } else {
+            loadWeather('Москва');
+          }
+        }
+      }
+
+      function applyTheme() {
+        if (state.dark) document.body.classList.add('dark');
+        else document.body.classList.remove('dark');
+      }
+
+      function toggleTheme() {
+        state.dark = !state.dark;
+        els.themeToggle.classList.toggle('on', state.dark);
+        applyTheme();
+      }
+
+      function saveSettingsHandler() {
+        state.unit = els.unitSelect.value;
+        state.lang = els.langSelect.value;
+        localStorage.setItem('rusgesmetio_settings', JSON.stringify(state));
+        els.settingsModal.classList.remove('open');
+        if (state.city) loadWeather(state.city);
+      }
+
+      function handleSearch() {
+        const q = els.cityInput.value.trim();
+        if (!q) return;
+        loadWeather(q);
+      }
+
+      function handleGeo() {
+        if (!navigator.geolocation) {
+          showError('Геолокация не поддерживается');
+          return;
+        }
+        showLoading(true);
+        navigator.geolocation.getCurrentPosition(
+          pos => loadWeatherByCoords(pos.coords.latitude, pos.coords.longitude),
+          err => {
+            showLoading(false);
+            showError('Не удалось определить местоположение');
+          }
+        );
+      }
+
+      async function loadWeather(query) {
+        showLoading(true);
+        hideError();
+        try {
+          // Geocode city name -> lat/lon using Open-Meteo geocoding API
+          const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&language=${state.lang}&count=1`);
+          if (!geoResp.ok) throw new Error('Город не найден');
+          const geoData = await geoResp.json();
+          if (!geoData.results || geoData.results.length === 0) throw new Error('Город не найден');
+          const loc = geoData.results[0];
+          state.city = loc.name;
+          els.cityInput.value = loc.name;
+          await loadWeatherByCoords(loc.latitude, loc.longitude, loc.name);
+        } catch (err) {
+          showLoading(false);
+          showError(err.message || 'Ошибка загрузки погоды');
+        }
+      }
+
+      async function loadWeatherByCoords(lat, lon, name) {
+        try {
+          const resp = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,pressure_msl,weather_code` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_max,wind_speed_10m_max` +
+            `&timezone=auto&forecast_days=7`
+          );
+          if (!resp.ok) throw new Error('Ошибка сервера погоды');
+          const data = await resp.json();
+
+          const cur = data.current;
+          const daily = data.daily;
+
+          // Current
+          if (name) els.cityName.textContent = name;
+          els.temp.textContent = roundTemp(cur.temperature_2m) + '°';
+          els.condition.textContent = weatherDescription(cur.weather_code, state.lang);
+          els.feelsLike.textContent = roundTemp(cur.apparent_temperature) + '°';
+          els.humidity.textContent = cur.relative_humidity_2m + '%';
+          els.wind.textContent = cur.wind_speed_10m + ' м/с';
+          els.pressure.textContent = cur.pressure_msl + ' гПа';
+
+          // Tomorrow (index 1)
+          if (daily.time.length > 1) {
+            const t = new Date(daily.time[1]);
+            const options = { day: 'numeric', month: 'short', weekday: 'short' };
+            els.tomorrowDate.textContent = t.toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US', options);
+            els.tomorrowTemp.textContent = roundTemp(daily.temperature_2m_max[1]) + '°';
+            els.tomorrowCondition.textContent = weatherDescription(daily.weather_code[1], state.lang);
+            els.tomorrowHigh.textContent = roundTemp(daily.temperature_2m_max[1]) + '°';
+            els.tomorrowLow.textContent = roundTemp(daily.temperature_2m_min[1]) + '°';
+            els.tomorrowHumidity.textContent = daily.relative_humidity_2m_max[1] + '%';
+            els.tomorrowWind.textContent = daily.wind_speed_10m_max[1] + ' м/с';
+          }
+
+          // Forecast list
+          state.forecast = daily.time.map((d, i) => ({
+            date: d,
+            max: daily.temperature_2m_max[i],
+            min: daily.temperature_2m_min[i],
+            code: daily.weather_code[i],
+            humidity: daily.relative_humidity_2m_max[i],
+            wind: daily.wind_speed_10m_max[i],
+          }));
+          renderForecast();
+          showLoading(false);
+        } catch (err) {
+          showLoading(false);
+          showError(err.message || 'Ошибка загрузки прогноза');
+        }
+      }
+
+      function renderForecast() {
+        els.forecastList.innerHTML = '';
+        state.forecast.forEach((day, i) => {
+          const item = document.createElement('div');
+          item.className = 'forecast-item' + (i === state.selectedIndex ? ' selected' : '');
+          const d = new Date(day.date);
+          const weekday = d.toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' });
+          const desc = weatherDescription(day.code, state.lang);
+          item.innerHTML = `
+            <div>
+              <div class="forecast-day">${weekday}</div>
+              <div style="font-size:12px;color:var(--muted);">${desc}</div>
+            </div>
+            <div class="forecast-temp">${roundTemp(day.max)}° / ${roundTemp(day.min)}°</div>
+          `;
+          item.addEventListener('click', () => {
+            state.selectedIndex = i;
+            renderForecast();
+            showDayDetail(i);
+          });
+          els.forecastList.appendChild(item);
+        });
+        // Show first (tomorrow is index 1, but we default to selected 0 = today? Actually let's default to tomorrow if exists)
+        if (state.forecast.length > 1 && state.selectedIndex === 0) {
+          // keep selectedIndex 0 = today; user can click tomorrow
+        }
+        showDayDetail(state.selectedIndex);
+      }
+
+      function showDayDetail(i) {
+        const day = state.forecast[i];
+        if (!day) return;
+        const d = new Date(day.date);
+        const options = { day: 'numeric', month: 'short', weekday: 'short' };
+        els.tomorrowDate.textContent = d.toLocaleDateString(state.lang === 'ru' ? 'ru-RU' : 'en-US', options);
+        els.tomorrowTemp.textContent = roundTemp(day.max) + '°';
+        els.tomorrowCondition.textContent = weatherDescription(day.code, state.lang);
+        els.tomorrowHigh.textContent = roundTemp(day.max) + '°';
+        els.tomorrowLow.textContent = roundTemp(day.min) + '°';
+        els.tomorrowHumidity.textContent = day.humidity + '%';
+        els.tomorrowWind.textContent = day.wind + ' м/с';
+      }
+
+      function roundTemp(t) {
+        const v = state.unit === 'f' ? (t * 9 / 5 + 32) : t;
+        return Math.round(v);
+      }
+
+      function weatherDescription(code, lang) {
+        const map = {
+          ru: {
+            0: 'Ясно', 1: 'Преимущественно ясно', 2: 'Переменная облачность', 3: 'Облачно',
+            45: 'Туман', 48: 'Одышающий туман', 51: 'Лёгкий дождь', 53: 'Умеренный дождь', 55: 'Сильный дождь',
+            56: 'Лёгкий ледяной дождь', 57: 'Сильный ледяной дождь', 61: 'Небольшой дождь', 63: 'Умеренный дождь', 65: 'Сильный дождь',
+            66: 'Лёгкий ледяной дождь', 67: 'Сильный ледяной дождь', 71: 'Небольшой снег', 73: 'Умеренный снег', 75: 'Сильный снег',
+            77: 'Зернистый снег', 80: 'Небольшие ливни', 81: 'Умеренные ливни', 82: 'Сильные ливни',
+            85: 'Небольшой снег с дождём', 86: 'Сильный снег с дождём', 95: 'Гроза', 96: 'Гроза с градом', 99: 'Сильная гроза с градом',
+          },
+          en: {
+            0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+            45: 'Fog', 48: 'Depositing rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+            56: 'Light freezing drizzle', 57: 'Dense freezing drizzle', 61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+            66: 'Light freezing rain', 67: 'Heavy freezing rain', 71: 'Slight snow fall', 73: 'Moderate snow fall', 75: 'Heavy snow fall',
+            77: 'Snow grains', 80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+            85: 'Slight snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail',
+          },
+        };
+        return (map[lang][code] || 'Неизвестно').toLowerCase();
+      }
+
+      function showError(msg) {
+        els.error.textContent = msg;
+        els.error.style.display = 'block';
+      }
+      function hideError() { els.error.style.display = 'none'; }
+      function showLoading(on) { els.loading.style.display = on ? 'block' : 'none'; }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
