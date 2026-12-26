@@ -5,74 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rusgesmetio — Погода</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#b8d8ff">
+  <meta name="theme-color" content="#e2e8f0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: linear-gradient(135deg, #e8f4ff 0%, #cce6ff 100%);
-      --card: rgba(255, 255, 255, 0.55);
-      --card-border: rgba(255, 255, 255, 0.5);
-      --text: #1a237e;
-      --muted: #5c6bc0;
-      --accent: #4a90e2;
-      --shadow: rgba(26, 35, 126, 0.06);
+      --bg: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+      --card: rgba(255, 255, 255, 0.6);
+      --card-border: rgba(255, 255, 255, 0.4);
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --shadow: rgba(15, 23, 42, 0.08);
     }
     body.theme-dark {
-      --bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-      --card: rgba(30, 30, 30, 0.85);
-      --card-border: rgba(255, 255, 255, 0.15);
-      --text: #ffffff;
-      --muted: #cbd5e1;
-      --accent: #4a90e2;
-      --shadow: rgba(0, 0, 0, 0.5);
+      --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card: rgba(30, 41, 59, 0.55);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --shadow: rgba(0, 0, 0, 0.25);
     }
-    body.new-year {
-      --bg: linear-gradient(135deg, #1e3a8a 0%, #7f1d1d 40%, #1e3a8a 100%);
-      --card: rgba(255, 255, 255, 0.15);
-      --card-border: rgba(255, 255, 255, 0.25);
-      --text: #ffffff;
-      --muted: #cbd5e1;
-      --accent: #fbbf24;
-      --shadow: rgba(0, 0, 0, 0.4);
-    }
-    body.new-year .big-note { background: rgba(255,255,255,0.2); color: #fff; }
-    body.new-year .forecast-row { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); }
-    body.new-year .forecast-row.selected { background: rgba(251,191,36,0.25); }
-    body.new-year .bar-wrap { background: rgba(255,255,255,0.15); }
-    body.new-year .day-name { color: #fff; }
-    body.new-year .day-temp { color: #fff; }
-    body.new-year header { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.25); }
-    body.new-year .search-wrap #cityInput { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); color: #fff; }
-    body.new-year .search-wrap #cityInput::placeholder { color: rgba(255,255,255,0.6); }
-    body.new-year .geo-btn { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); color: #fff; }
-    body.new-year .modal { background: rgba(30,41,59,0.85); border-color: rgba(255,255,255,0.2); color: #fff; }
-    body.new-year .modal select { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); }
-    body.new-year .toggle { background: rgba(255,255,255,0.2); }
-    body.new-year .save-btn { background: #fbbf24; color: #1e293b; }
-    body.new-year .save-btn:hover { background: #f59e0b; }
-
     html { height: 100%; }
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100%;
       padding: 24px 16px;
-      transition: background 0.5s, color 0.5s;
+      transition: background 0.4s, color 0.4s;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
+    .container { max-width: 900px; margin: 0 auto; }
 
     header {
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255, 255, 255, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 20px;
-      padding: 14px 22px;
+      padding: 14px 24px;
       margin-bottom: 20px;
-      box-shadow: 0 4px 18px var(--shadow);
+      box-shadow: 0 4px 20px var(--shadow);
       backdrop-filter: blur(12px);
     }
-    .app-title { font-size: 20px; font-weight: 700; letter-spacing: 0.4px; cursor: default; }
+    .app-title { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; cursor: default; }
     .header-right { display: flex; gap: 14px; align-items: center; }
     .gear-icon { font-size: 22px; cursor: pointer; }
 
@@ -83,8 +58,7 @@
       font-size: 16px; backdrop-filter: blur(8px); outline: none;
     }
     #cityInput::placeholder { color: rgba(26, 35, 126, 0.35); }
-    #cityInput:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15); }
-    body.theme-dark #cityInput::placeholder, body.dark #cityInput::placeholder { color: rgba(255, 255, 255, 0.5); }
+    #cityInput:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); }
     .geo-btn {
       padding: 14px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 16px;
       background: rgba(255, 255, 255, 0.55); color: var(--text); cursor: pointer;
@@ -94,23 +68,24 @@
     .main-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 22px; padding: 24px;
+      border-radius: 24px; padding: 24px;
       box-shadow: 0 8px 32px var(--shadow);
       backdrop-filter: blur(14px);
       display: grid;
-      grid-template-columns: 300px 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: 320px 1fr 1fr;
+      gap: 18px;
       align-items: start;
     }
     @media (max-width: 860px) { .main-card { grid-template-columns: 1fr; } }
 
-    .big-weather { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); }
-    .big-icon-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; }
-    .big-cloud { font-size: 64px; line-height: 1; }
-    .big-sun { font-size: 34px; }
+    .big-weather { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid var(--card-border); }
+    .big-icon-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+    .big-cloud { font-size: 72px; line-height: 1; }
+    .big-sun { font-size: 36px; }
     .big-date { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
     .big-city { font-size: 22px; font-weight: 700; }
-    .big-temp { font-size: 46px; font-weight: 800; }
+    .big-temp { font-size: 48px; font-weight: 800; }
+    .big-temp-now { font-size: 20px; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .big-condition { font-size: 17px; color: var(--muted); text-transform: capitalize; font-weight: 600; }
     .big-detail { font-size: 14px; color: var(--muted); margin-top: 4px; }
     .big-note {
@@ -119,14 +94,12 @@
       background: rgba(255,255,255,0.7);
       border-radius: 20px;
       font-size: 13px;
-      color: #1a237e;
+      color: #1e293b;
       font-weight: 500;
-      backdrop-filter: blur(6px);
       width: fit-content;
       align-self: center;
     }
     body.theme-dark .big-note, body.dark .big-note { background: rgba(255,255,255,0.15); color: #f1f5f9; }
-    body.new-year .big-note { background: rgba(255,255,255,0.2); color: #fff; }
     .drops { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
     .drop {
       width: 9px; height: 34px; background: var(--accent); border-radius: 4px;
@@ -152,9 +125,8 @@
       cursor: pointer; transition: all 0.18s;
     }
     .day-row:hover { background: rgba(255, 255, 255, 0.5); transform: translateY(-1px); }
-    .day-row.selected { border-color: var(--accent); background: rgba(74, 144, 226, 0.12); }
+    .day-row.selected { border-color: var(--accent); background: rgba(59, 130, 246, 0.12); }
     body.theme-dark .day-row.selected, body.dark .day-row.selected { background: rgba(96, 165, 250, 0.15); }
-    body.new-year .day-row.selected { background: rgba(251,191,36,0.25); }
     .day-left { display: flex; align-items: center; gap: 10px; }
     .day-icon { font-size: 18px; width: 26px; text-align: center; }
     .day-name { font-weight: 600; font-size: 14px; }
@@ -162,7 +134,6 @@
     .bar-wrap { flex: 1; height: 6px; background: rgba(0, 0, 0, 0.07);
       border-radius: 3px; overflow: hidden; margin: 0 16px; }
     body.theme-dark .bar-wrap, body.dark .bar-wrap { background: rgba(255, 255, 255, 0.08); }
-    body.new-year .bar-wrap { background: rgba(255,255,255,0.15); }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; width: 50%; }
 
     .error { color: #d32f2f; font-size: 14px; margin-top: 12px; display: none; }
@@ -193,10 +164,6 @@
     .save-btn { width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; cursor: pointer; margin-top: 14px; }
     .save-btn:hover { background: #357abd; }
-
-    .snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 101; }
-    .snowflake { position: absolute; color: rgba(255,255,255,0.7); font-size: 14px; animation: fall linear infinite; }
-    @keyframes fall { to { transform: translateY(105vh) translateX(15px); } }
   </style>
 </head>
 <body>
@@ -222,6 +189,7 @@
         <div class="big-date" id="bigDate">Сегодня</div>
         <div class="big-city" id="cityName">—</div>
         <div class="big-temp" id="temp">—°</div>
+        <div class="big-temp-now" id="tempNow">сейчас —°</div>
         <div class="big-condition" id="condition">—</div>
         <div class="big-detail" id="detailText">—</div>
         <div class="big-note" id="noteText">—</div>
@@ -267,38 +235,6 @@
 
   <script>
     (function() {
-      function detectSeason() {
-        const now = new Date();
-        const month = now.getMonth() + 1;
-        const day = now.getDate();
-        let season = 'winter';
-        if (month >= 3 && month <= 5) season = 'spring';
-        else if (month >= 6 && month <= 8) season = 'summer';
-        else if (month >= 9 && month <= 11) season = 'autumn';
-        let newYear = false;
-        if ((month === 12 && day >= 20) || (month === 1 && day <= 10)) newYear = true;
-        return { season, newYear };
-      }
-
-      const { season, newYear } = detectSeason();
-      document.body.classList.add('season-' + season);
-      if (newYear) {
-        document.body.classList.add('new-year');
-        const snow = document.createElement('div');
-        snow.className = 'snow-container';
-        for (let i = 0; i < 40; i++) {
-          const flake = document.createElement('div');
-          flake.className = 'snowflake';
-          flake.textContent = '❄';
-          flake.style.left = Math.random() * 100 + 'vw';
-          flake.style.top = Math.random() * 20 + 'vh';
-          flake.style.animationDelay = Math.random() * 3 + 's';
-          flake.style.animationDuration = (Math.random() * 2 + 3) + 's';
-          snow.appendChild(flake);
-        }
-        document.body.appendChild(snow);
-      }
-
       const T = {
         ru: {
           title: 'Погода',
@@ -323,7 +259,6 @@
           noteStorm: 'Гроза, будьте осторожны',
           noteFog: 'Туман, соблюдайте осторожность на дороге',
           noteDefault: 'Следите за обновлениями погоды',
-          noteNewYear: 'С Новым годом! Праздничное настроение',
           langRu: 'Русский',
           langEn: 'Английский',
           langEs: 'Испанский',
@@ -353,7 +288,6 @@
           noteStorm: 'Thunderstorm, be careful',
           noteFog: 'Fog, be careful on the road',
           noteDefault: 'Stay tuned for weather updates',
-          noteNewYear: 'Happy New Year! Festive mood',
           langRu: 'Russian',
           langEn: 'English',
           langEs: 'Spanish',
@@ -383,7 +317,6 @@
           noteStorm: 'Tormenta, tenga cuidado',
           noteFog: 'Niebla, tenga cuidado en la carretera',
           noteDefault: 'Manténgase al tanto del clima',
-          noteNewYear: '¡Feliz Año Nuevo! Ánimo festivo',
           langRu: 'Ruso',
           langEn: 'Inglés',
           langEs: 'Español',
@@ -413,7 +346,6 @@
           noteStorm: 'Orage, soyez prudent',
           noteFog: 'Brouillard, prudence sur la route',
           noteDefault: 'Restez informé de la météo',
-          noteNewYear: 'Bonne année! Ambiance festive',
           langRu: 'Russe',
           langEn: 'Anglais',
           langEs: 'Espagnol',
@@ -443,7 +375,6 @@
           noteStorm: 'Gewitter, sei vorsichtig',
           noteFog: 'Nebel, Vorsicht auf der Straße',
           noteDefault: 'Bleibe wetterinformiert',
-          noteNewYear: 'Frohes Neues Jahr! Festliche Stimmung',
           langRu: 'Russisch',
           langEn: 'Englisch',
           langEs: 'Spanisch',
@@ -511,6 +442,7 @@
         geoBtn: document.getElementById('geoBtn'),
         cityName: document.getElementById('cityName'),
         temp: document.getElementById('temp'),
+        tempNow: document.getElementById('tempNow'),
         condition: document.getElementById('condition'),
         bigIcon: document.getElementById('bigIcon'),
         bigSun: document.getElementById('bigSun'),
@@ -541,6 +473,7 @@
         lang: 'ru',
         dark: false,
         forecast: [],
+        currentTemp: null,
         selectedIndex: 0,
       };
 
@@ -549,7 +482,6 @@
 
       function weatherNote(code, lang) {
         const notes = T[lang];
-        if (newYear && [0,1,2,3].includes(code)) return notes.noteNewYear;
         if ([95,96,99].includes(code)) return notes.noteStorm;
         if ([71,73,75,77,85,86].includes(code)) return notes.noteSnow;
         if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) return notes.noteRain;
@@ -713,6 +645,7 @@
           const daily = data.daily;
 
           if (name) els.cityName.textContent = name;
+          state.currentTemp = cur.temperature_2m;
           state.forecast = daily.time.map((d, i) => ({
             date: d, max: daily.temperature_2m_max[i], min: daily.temperature_2m_min[i],
             code: daily.weather_code[i], humidity: daily.relative_humidity_2m_max[i], wind: daily.wind_speed_10m_max[i],
@@ -724,6 +657,12 @@
         } catch (err) {
           showLoading(false); showError(err.message || 'Ошибка загрузки прогноза');
         }
+      }
+
+      function formatTemp(t) {
+        if (t === null || t === undefined) return '—';
+        const v = state.unit === 'f' ? Math.round(t * 9 / 5 + 32) : Math.round(t);
+        return v;
       }
 
       function windText(speed, lang) {
@@ -778,7 +717,8 @@
 
         els.bigIcon.textContent = cloudIcon;
         els.bigSun.textContent = sunIcon;
-        els.temp.textContent = roundTemp(day.max) + '°';
+        els.temp.textContent = formatTemp(day.max) + '°';
+        els.tempNow.textContent = isToday ? 'сейчас ' + formatTemp(state.currentTemp) + '°' : '';
         els.condition.textContent = wd(day.code);
 
         const w = windText(day.wind, state.lang);
@@ -821,7 +761,7 @@
               <div class="day-name">${weekday}</div>
             </div>
             <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
-            <div class="day-temp">${roundTemp(day.max)}° / ${roundTemp(day.min)}°</div>
+            <div class="day-temp">${formatTemp(day.max)}° / ${formatTemp(day.min)}°</div>
           `;
           item.addEventListener('click', () => {
             state.selectedIndex = i;
@@ -833,20 +773,12 @@
         });
       }
 
-      function roundTemp(t) {
-        const v = state.unit === 'f' ? (t * 9 / 5 + 32) : t;
-        return Math.round(v);
-      }
-
       function showError(msg) { els.error.textContent = msg; els.error.style.display = 'block'; }
       function hideError() { els.error.style.display = 'none'; }
       function showLoading(on) { els.loading.style.display = on ? 'block' : 'none'; }
 
       init();
     })();
-  </script>
-</body>
-</html>
   </script>
 </body>
 </html>
