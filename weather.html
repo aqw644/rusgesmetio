@@ -185,7 +185,7 @@
         <span class="setting-label">Язык</span>
         <select id="langSelect">
           <option value="ru">Русский</option>
-          <option value="en">English</span>
+          <option value="en">English</option>
         </select>
       </div>
       <button class="save-btn" id="saveSettings">Сохранить настройки</button>
@@ -261,7 +261,6 @@
         if (state.city) {
           loadWeather(state.city);
         } else {
-          // default: try geolocation, fallback to Moscow
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
               pos => loadWeatherByCoords(pos.coords.latitude, pos.coords.longitude),
@@ -317,7 +316,6 @@
         showLoading(true);
         hideError();
         try {
-          // Geocode city name -> lat/lon using Open-Meteo geocoding API
           const geoResp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&language=${state.lang}&count=1`);
           if (!geoResp.ok) throw new Error('Город не найден');
           const geoData = await geoResp.json();
@@ -346,7 +344,6 @@
           const cur = data.current;
           const daily = data.daily;
 
-          // Current
           if (name) els.cityName.textContent = name;
           els.temp.textContent = roundTemp(cur.temperature_2m) + '°';
           els.condition.textContent = weatherDescription(cur.weather_code, state.lang);
@@ -355,7 +352,6 @@
           els.wind.textContent = cur.wind_speed_10m + ' м/с';
           els.pressure.textContent = cur.pressure_msl + ' гПа';
 
-          // Tomorrow (index 1)
           if (daily.time.length > 1) {
             const t = new Date(daily.time[1]);
             const options = { day: 'numeric', month: 'short', weekday: 'short' };
@@ -368,7 +364,6 @@
             els.tomorrowWind.textContent = daily.wind_speed_10m_max[1] + ' м/с';
           }
 
-          // Forecast list
           state.forecast = daily.time.map((d, i) => ({
             date: d,
             max: daily.temperature_2m_max[i],
@@ -407,7 +402,6 @@
           });
           els.forecastList.appendChild(item);
         });
-        // Show first (tomorrow is index 1, but we default to selected 0 = today? Actually let's default to tomorrow if exists)
         if (state.forecast.length > 1 && state.selectedIndex === 0) {
           // keep selectedIndex 0 = today; user can click tomorrow
         }
